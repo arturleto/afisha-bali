@@ -138,7 +138,13 @@
     if (e.date_end && e.date_end !== e.date) { const de = parse(e.date_end); t = (t ? t + ' · ' : '') + T('до ', 'until ') + de.getDate() + ' ' + (state.lang === 'en' ? MON_EN : MON_SHORT)[de.getMonth()]; }
     return t;
   }
-  const placeText = (e) => [e.place, e.area].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · ');
+  // 30.11.2026: «другое» служебное значение экстрактора, людям не показываем (было «Мундук · другое»).
+  // Район на языке сайта: в английской версии было «The Stage Bali · Чангу».
+  // Место и район совпали («Чангу») сравниваем до перевода, иначе выходит «Чангу · Canggu».
+  const placeText = (e) => {
+    const ar = e.area && e.area !== 'другое' && String(e.place || '').trim().toLowerCase() !== e.area.toLowerCase() ? areaName(e.area) : '';
+    return [e.place, ar].filter(Boolean).join(' · ');
+  };
   const nEvents = (n) => T(`${n} ${plural(n, 'событие', 'события', 'событий')}`, `${n} event${n === 1 ? '' : 's'}`);
 
   const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
