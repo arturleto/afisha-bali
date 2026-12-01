@@ -199,7 +199,7 @@
       when = [`DTSTART;VALUE=DATE:${fd(d)}`, `DTEND;VALUE=DATE:${fd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))}`];
     }
     const txt = (s) => String(s || '').replace(/[,;\\]/g, (c) => '\\' + c).replace(/\n/g, ' ');
-    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//afisha-bali//RU', 'BEGIN:VEVENT', `UID:${hash(e.source_tg_message_url + e.title_ru)}@afisha-bali`, `DTSTAMP:${f(new Date())}`, ...when, `SUMMARY:${txt(e.title_ru)}`, `LOCATION:${txt(placeText(e))}`, `DESCRIPTION:${txt(e.summary_ru + ' ' + e.source_tg_message_url)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//afisha-bali//RU', 'BEGIN:VEVENT', `UID:${hash(e.source_tg_message_url + e.title_ru + (e.date || ''))}@afisha-bali`, `DTSTAMP:${f(new Date())}`, ...when, `SUMMARY:${txt(e.title_ru)}`, `LOCATION:${txt(placeText(e))}`, `DESCRIPTION:${txt(e.summary_ru + ' ' + e.source_tg_message_url)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body);
   }
 

@@ -213,10 +213,12 @@
   function tagline() { const n = A.stats().today; $('tagline').innerHTML = T(`Куда пойти на Бали <em>сегодня</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>today</em> · ${A.nEvents(n)}`); }
   function render() { tagline(); chipsWhen(); chipsArea('areaRowTop', false); buildRing(); week(); free(); updText(); }
   // ссылка «Поделиться» ведёт на афишу, а не в чужой чат: метка события по посту и названию, не по номеру в списке (он меняется)
-  function eid(e) { let h = 7; for (const c of String(e.source_tg_message_url) + '|' + String(e.title_ru)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); }
+  // один пост может дать одно событие на несколько дат (01.12: 3 пары), поэтому в метке ещё и дата;
+  // старые ссылки без даты (до 01.12) по-прежнему открываются, второй попыткой
+  function eid(e, noDate) { let h = 7; for (const c of String(e.source_tg_message_url) + '|' + String(e.title_ru) + (noDate || !e.date ? '' : '|' + e.date)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); }
   function openFromHash() {
     const m = /^#e=([a-z0-9]+)$/.exec(location.hash || ''); if (!m) return;
-    const e = A.events.find((x) => eid(x) === m[1]); if (e) openDetail(e._i);
+    const e = A.events.find((x) => eid(x) === m[1]) || A.events.find((x) => eid(x, true) === m[1]); if (e) openDetail(e._i);
   }
   async function fetchData(first) {
     try {
