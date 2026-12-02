@@ -74,7 +74,9 @@
   const snap = () => { target = Math.round(target / step) * step; };
   box.addEventListener('pointerdown', (e) => { dragging = true; moved = 0; lastX = e.clientX; idle = 0; });
   addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - lastX; moved += Math.abs(dx); target -= dx * 0.35; lastX = e.clientX; });
-  addEventListener('pointerup', () => { if (dragging) { dragging = false; snap(); } });
+  const dragEnd = () => { if (dragging) { dragging = false; snap(); } };
+  addEventListener('pointerup', dragEnd);
+  addEventListener('pointercancel', dragEnd); // телефон: палец ушёл в прокрутку страницы, pointerup не придёт
   box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); target += e.deltaX * 0.3; idle = 0; clearTimeout(box._w); box._w = setTimeout(snap, 140); } }, { passive: false });
   $('prev').addEventListener('click', () => { snap(); target -= step; idle = 0; });
   $('next').addEventListener('click', () => { snap(); target += step; idle = 0; });
