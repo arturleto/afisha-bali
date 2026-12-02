@@ -208,7 +208,11 @@
     if (!builtAt) return;
     const d = new Date(new Date(builtAt).getTime() + (8 * 60 + new Date().getTimezoneOffset()) * 60000);
     const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-    $('updText').textContent = T(`Обновлено в ${hh}:${mm} по Бали · обновляется само каждые 50 минут`, `Updated ${hh}:${mm} Bali time · refreshes every 50 minutes`);
+    // время меняется, только когда меняются события; ночью их нет, поэтому вчерашнее время без даты выглядело сегодняшним (02.12)
+    const now = new Date(Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000);
+    const same = d.toDateString() === now.toDateString();
+    const dayRu = same ? '' : `${d.getDate()} ${A.MON_RU[d.getMonth()]} `, dayEn = same ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ';
+    $('updText').textContent = T(`Обновлено ${dayRu}в ${hh}:${mm} по Бали · обновляется само каждые 50 минут`, `Updated ${dayEn}${hh}:${mm} Bali time · refreshes every 50 minutes`);
   }
   function tagline() { const n = A.stats().today; $('tagline').innerHTML = T(`Куда пойти на Бали <em>сегодня</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>today</em> · ${A.nEvents(n)}`); }
   function render() { tagline(); chipsWhen(); chipsArea('areaRowTop', false); buildRing(); week(); free(); updText(); }
@@ -224,7 +228,7 @@
     try {
       const r = await fetch('events.json?t=' + Date.now(), { cache: 'no-store' });
       const j = await r.json();
-      if (!first && j.meta && j.meta.updated === builtAt) return;
+      if (!first && j.meta && j.meta.updated === builtAt) { updText(); return; }
       builtAt = j.meta && j.meta.updated;
       A.load(j.events, j.meta);
       render();
