@@ -231,6 +231,7 @@
     try { localStorage.setItem('afisha-state', JSON.stringify({ lang: l })); } catch (e) {}
     document.documentElement.lang = l;
     document.querySelectorAll('[data-ru]').forEach((el) => { el.textContent = l === 'en' ? el.dataset.en : el.dataset.ru; });
+    document.querySelectorAll('[data-aria-en]').forEach((el) => { el.setAttribute('aria-label', l === 'en' ? el.dataset.ariaEn : el.dataset.ariaRu); });
     document.querySelectorAll('[data-lang-btn]').forEach((b) => { b.classList.toggle('is-on', b.dataset.langBtn === l); b.setAttribute('aria-pressed', String(b.dataset.langBtn === l)); });
   }
 
