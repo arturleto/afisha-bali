@@ -238,7 +238,7 @@
 
   window.Afisha = {
     state, T, load, filtered, groupByDay, dayLabel, title, summary, catName, areaName, price, timeText, placeText, nEvents, plural,
-    img, buttons, ics, stats, initTheme, setLang, esc, ymd, parse, CATS, AREAS, MON_RU, WD_SHORT, WD_EN, DAY, isFree, startMs,
+    img, cover, buttons, ics, stats, initTheme, setLang, esc, ymd, parse, CATS, AREAS, MON_RU, WD_SHORT, WD_EN, DAY, isFree, startMs,
     get events() { return events; }, get meta() { return meta; }, get today() { return today; },
   };
 })();

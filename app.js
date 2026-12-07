@@ -241,4 +241,6 @@
   fetchData(true);
   setInterval(() => fetchData(false), 10 * 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchData(false); });
+  // афиша не загрузилась (файл пропал, сеть): вместо битой картинки своя обложка события
+  document.addEventListener('error', (ev) => { const im = ev.target; if (im.tagName !== 'IMG' || im.src.startsWith('data:')) return; const b = im.closest('[data-detail]'); im.src = A.cover((b && A.events.find((x) => x._i === +b.dataset.detail)) || {}); }, true);
 })();
