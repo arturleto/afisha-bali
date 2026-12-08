@@ -121,8 +121,10 @@
     if (diff === 1) return T('Завтра', 'Tomorrow');
     return T(`${WD_FULL[d.getDay()]}, ${d.getDate()} ${MON_RU[d.getMonth()]}`, `${WD_EN[d.getDay()]}, ${d.getDate()} ${MON_EN[d.getMonth()]}`);
   }
-  const title = (e) => (state.lang === 'en' ? e.title_en : e.title_ru) || e.title_ru || e.title_en || '';
-  const summary = (e) => (state.lang === 'en' ? e.summary_en : e.summary_ru) || e.summary_ru || '';
+  // Экстрактор иногда отдаёт текст с маленькой буквы («кундалини йога»): поднимаем первую.
+  const cap1 = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
+  const title = (e) => cap1((state.lang === 'en' ? e.title_en : e.title_ru) || e.title_ru || e.title_en || '');
+  const summary = (e) => cap1((state.lang === 'en' ? e.summary_en : e.summary_ru) || e.summary_ru || '');
   const catName = (c) => (state.lang === 'en' ? CATS_EN[c] || c : c);
   const areaName = (a) => (state.lang === 'en' ? AREAS_EN[a] || a : a);
   function price(e) {
