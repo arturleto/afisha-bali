@@ -184,6 +184,8 @@
   }
 
   // файл календаря .ics для события. Время не указано: событие на весь день, а не выдуманные 10:00.
+  // 09.12.2026: название и описание с большой буквы, как на сайте (было «гест лист JADE» в календаре телефона).
+  // UID считаем по сырому title_ru: иначе у уже сохранённых событий сменится UID и выйдет дубль.
   // Есть время конца: берём его; конец раньше начала значит после полуночи.
   function ics(e) {
     const p = (n) => String(n).padStart(2, '0');
@@ -201,7 +203,7 @@
       when = [`DTSTART;VALUE=DATE:${fd(d)}`, `DTEND;VALUE=DATE:${fd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))}`];
     }
     const txt = (s) => String(s || '').replace(/[,;\\]/g, (c) => '\\' + c).replace(/\n/g, ' ');
-    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//afisha-bali//RU', 'BEGIN:VEVENT', `UID:${hash(e.source_tg_message_url + e.title_ru + (e.date || ''))}@afisha-bali`, `DTSTAMP:${f(new Date())}`, ...when, `SUMMARY:${txt(e.title_ru)}`, `LOCATION:${txt(placeText(e))}`, `DESCRIPTION:${txt(e.summary_ru + ' ' + e.source_tg_message_url)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//afisha-bali//RU', 'BEGIN:VEVENT', `UID:${hash(e.source_tg_message_url + e.title_ru + (e.date || ''))}@afisha-bali`, `DTSTAMP:${f(new Date())}`, ...when, `SUMMARY:${txt(cap1(e.title_ru))}`, `LOCATION:${txt(placeText(e))}`, `DESCRIPTION:${txt([cap1(e.summary_ru), e.source_tg_message_url].filter(Boolean).join(' '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body);
   }
 
