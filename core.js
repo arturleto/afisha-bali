@@ -163,11 +163,22 @@
   const img = (e) => e.poster || cover(e);
 
   const ICON_TG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M21.4 4.1 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5Zm-3.1 3.3-8.6 7.8-.3 3.5-1.6-5.2 10-6.3c.4-.3.8 0 .5.2Z"/></svg>';
+  // 10.12.2026: контакт бывает телефоном («+62 823 3912 1197»), а кнопка вела на t.me/+62, битую ссылку.
+  // Ник Telegram ведёт в t.me, телефон в WhatsApp (на Бали пишут туда), остальное без кнопки.
+  function hostLink(raw) {
+    const s = String(raw || '').trim();
+    const u = /^@?([A-Za-z][A-Za-z0-9_]{3,31})$/.exec(s.split(/[\s,;]/)[0]);
+    if (u) return { href: 'https://t.me/' + u[1] };
+    let d = s.replace(/[^\d+]/g, '');
+    if (/^08\d{7,12}$/.test(d)) d = '62' + d.slice(1);
+    d = d.replace(/^\+/, '');
+    return /^\d{9,15}$/.test(d) ? { href: 'https://wa.me/' + d, wa: true } : null;
+  }
   function buttons(e, opts = {}) {
     let h = `<a class="btn-src" href="${esc(e.source_tg_message_url)}" target="_blank" rel="noopener">${ICON_TG}<span>${T('Открыть источник', 'Open source')}</span></a>`;
     if (!opts.compact) h += `<a class="btn-chat" href="${esc(e.source_tg_chat_url)}" target="_blank" rel="noopener">${T('Чат целиком', 'Whole chat')}</a>`;
     if (e.ticket_url) h += `<a class="btn-ticket" href="${esc(e.ticket_url)}" target="_blank" rel="noopener">${T('Купить билет', 'Tickets')}</a>`;
-    else if (e.contact && !opts.compact) h += `<a class="btn-chat" href="https://t.me/${esc(String(e.contact).replace(/^@/, '').split(/\s/)[0])}" target="_blank" rel="noopener">${T('Написать организатору', 'Message host')}</a>`;
+    else if (e.contact && !opts.compact) { const c = hostLink(e.contact); if (c) h += `<a class="btn-chat" href="${esc(c.href)}" target="_blank" rel="noopener">${c.wa ? T('Написать в WhatsApp', 'WhatsApp host') : T('Написать организатору', 'Message host')}</a>`; }
     const q = mapQuery(e);
     if (q && opts.map) h += `<a class="btn-chat" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${T('На карте', 'On the map')}</a>`;
     return h;
