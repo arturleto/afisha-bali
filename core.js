@@ -174,10 +174,19 @@
     d = d.replace(/^\+/, '');
     return /^\d{9,15}$/.test(d) ? { href: 'https://wa.me/' + d, wa: true } : null;
   }
+  // 11.12.2026: ссылка на билеты бывает без схемы («mtix.me/milashicon»), кнопка вела в 404 на github.io.
+  // Домен без схемы получает https://, http(s) как есть, остальное без кнопки билета.
+  function ticketLink(raw) {
+    const s = String(raw || '').trim();
+    if (/^https?:\/\/\S+$/i.test(s)) return s;
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(s)) return 'https://' + s;
+    return '';
+  }
   function buttons(e, opts = {}) {
     let h = `<a class="btn-src" href="${esc(e.source_tg_message_url)}" target="_blank" rel="noopener">${ICON_TG}<span>${T('Открыть источник', 'Open source')}</span></a>`;
     if (!opts.compact) h += `<a class="btn-chat" href="${esc(e.source_tg_chat_url)}" target="_blank" rel="noopener">${T('Чат целиком', 'Whole chat')}</a>`;
-    if (e.ticket_url) h += `<a class="btn-ticket" href="${esc(e.ticket_url)}" target="_blank" rel="noopener">${T('Купить билет', 'Tickets')}</a>`;
+    const tk = ticketLink(e.ticket_url);
+    if (tk) h += `<a class="btn-ticket" href="${esc(tk)}" target="_blank" rel="noopener">${T('Купить билет', 'Tickets')}</a>`;
     else if (e.contact && !opts.compact) { const c = hostLink(e.contact); if (c) h += `<a class="btn-chat" href="${esc(c.href)}" target="_blank" rel="noopener">${c.wa ? T('Написать в WhatsApp', 'WhatsApp host') : T('Написать организатору', 'Message host')}</a>`; }
     const q = mapQuery(e);
     if (q && opts.map) h += `<a class="btn-chat" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${T('На карте', 'On the map')}</a>`;
