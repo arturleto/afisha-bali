@@ -214,7 +214,9 @@
     const now = new Date(Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000);
     const same = d.toDateString() === now.toDateString();
     const dayRu = same ? '' : `${d.getDate()} ${A.MON_RU[d.getMonth()]} `, dayEn = same ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ';
-    $('updText').textContent = T(`Обновлено ${dayRu}в ${hh}:${mm} по Бали · обновляется само каждые 50 минут`, `Updated ${dayEn}${hh}:${mm} Bali time · refreshes every 50 minutes`);
+    // «обновляется само» только если сборка свежая: с 16.12 автосборка на паузе, обещание было неправдой (17.12)
+    const fresh = now - d < 3 * 3600000;
+    $('updText').textContent = T(`Обновлено ${dayRu}в ${hh}:${mm} по Бали${fresh ? ' · обновляется само' : ''}`, `Updated ${dayEn}${hh}:${mm} Bali time${fresh ? ' · refreshes automatically' : ''}`);
   }
   function tagline() { const n = A.stats().today; $('tagline').innerHTML = T(`Куда пойти на Бали <em>сегодня</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>today</em> · ${A.nEvents(n)}`); }
   function render() { tagline(); chipsWhen(); chipsArea('areaRowTop', false); buildRing(); week(); free(); updText(); }
