@@ -56,7 +56,7 @@
     const e = list[i];
     const els = ['dateBox', 'infoTitle', 'infoSum', 'infoTable', 'infoActions'].map($);
     const fill = () => {
-      if (!e) { els.forEach((el) => { el.innerHTML = ''; }); els[1].textContent = T('На эти дни пока пусто. Выберите неделю или другой район.', 'Nothing here yet. Try the whole week or another area.'); return; }
+      if (!e) { els.forEach((el) => { el.innerHTML = ''; }); els[1].textContent = T('На эти дни событий нет. Выберите неделю или другой район.', 'Nothing on these days. Try the whole week or another area.'); return; }
       const d = e._d, p = A.price(e);
       els[0].innerHTML = `<span class="date__n">${String(d.getDate()).padStart(2, '0')}</span><span class="date__m"><b>${E(A.dayLabel(d).split(',')[0])}</b>${S.lang === 'en' ? '' : A.MON_RU[d.getMonth()]}</span>`;
       els[1].textContent = A.title(e);
@@ -130,7 +130,7 @@
   function free() {
     const items = A.filtered({ when: 'week', free: true, cat: 'all', area: 'all' });
     $('freeN').textContent = items.length;
-    $('freeStrip').innerHTML = items.slice(0, 24).map(card).join('') || `<p class="empty">${T('Бесплатных событий на неделе пока нет', 'No free events this week yet')}</p>`;
+    $('freeStrip').innerHTML = items.slice(0, 24).map(card).join('') || `<p class="empty">${T('Бесплатных событий на неделе нет', 'No free events this week')}</p>`;
   }
 
   // ---------- окна ----------
