@@ -152,19 +152,21 @@
       <div class="detail__more"><a class="btn-chat" href="${A.ics(e)}" download="afisha-bali.ics">${T('В календарь', 'Add to calendar')}</a><button class="btn-chat" data-share="${e._i}">${T('Поделиться', 'Share')}</button></div>
       <p style="font-size:13px;color:var(--faint)">${T('Источник', 'Source')}: ${E(e.source_chat_title || e.source_tg_chat_url)}</p></div></div>`);
   }
+  // «анонс появится сам» только при свежей сборке: с 16.12 автосборка на паузе, обещание в форме было неправдой (20.12)
+  const isFresh = () => !!builtAt && Date.now() - new Date(builtAt).getTime() < 3 * 3600000;
   function openForm(kind) {
-    const ads = kind === 'ads';
+    const ads = kind === 'ads', live = isFresh();
     const formats = [[T('Первая карточка дня', 'First card of the day'), T('Ваше событие первым в ленте и в карусели на выбранный день', 'Your event first in the feed and carousel on the chosen day')], [T('Слот между днями', 'Slot between days'), T('Баннер между днями недели', 'A banner between the days of the week')], [T('Куда пойти всегда', 'Always worth it'), T('Постоянное место в рубрике своего района', 'A permanent spot in your area section')]];
     openSheet(`<form class="form" id="leadForm">
       <h3>${ads ? T('Реклама в афише', 'Advertise') : T('Добавить событие', 'Add an event')}</h3>
-      <p>${ads ? T('Выберите формат и оставьте контакт.', 'Pick a format and leave a contact.') : T('Расскажите, что, когда и где. Анонс из открытых чатов Бали попадает сюда и сам, в течение часа.', 'Tell us what, when and where. Announcements from public Bali chats also land here on their own within an hour.')}</p>
+      <p>${ads ? T('Выберите формат и оставьте контакт.', 'Pick a format and leave a contact.') : live ? T('Расскажите, что, когда и где. Анонс из открытых чатов Бали попадает сюда и сам, в течение часа.', 'Tell us what, when and where. Announcements from public Bali chats also land here on their own within an hour.') : T('Расскажите, что, когда и где.', 'Tell us what, when and where.')}</p>
       ${ads ? `<div class="formats">${formats.map(([t, s]) => `<div><b>${t}</b><span style="color:var(--muted);font-size:15px">${s}</span></div>`).join('')}</div>` : `<label>${T('Что за событие', 'What')}<input id="f-what" required placeholder="${T('Джем в Чангу', 'Jam session in Canggu')}"></label><label>${T('Когда', 'When')}<input id="f-when" placeholder="${T('Пятница, 19:00', 'Friday, 7 pm')}"></label><label>${T('Где', 'Where')}<input id="f-where" placeholder="${T('Бар или район', 'Venue or area')}"></label>`}
       <label>${T('Ваш Telegram', 'Your Telegram')}<input id="f-tg" placeholder="@username"></label>
       <button class="btn-cta" type="submit">${ads ? T('Оставить заявку', 'Send request') : T('Отправить анонс', 'Send')}</button>
       <div id="formOk"></div></form>`);
     $('leadForm').addEventListener('submit', (ev) => {
       ev.preventDefault();
-      $('formOk').innerHTML = `<div class="ok">${T('Приём заявок откроется вместе с ботом афиши, он уже в работе. Пока опубликуйте анонс в чате ', 'Requests open together with our bot, coming soon. Meanwhile post the announcement in ')}<a href="https://t.me/balichat_event" target="_blank" rel="noopener">t.me/balichat_event</a>${T(', и он появится здесь сам.', ' and it will show up here on its own.')}</div>`;
+      $('formOk').innerHTML = `<div class="ok">${T('Приём заявок откроется вместе с ботом афиши, он уже в работе. Пока опубликуйте анонс в чате ', 'Requests open together with our bot, coming soon. Meanwhile post the announcement in ')}<a href="https://t.me/balichat_event" target="_blank" rel="noopener">t.me/balichat_event</a>${live ? T(', и он появится здесь сам.', ' and it will show up here on its own.') : '.'}</div>`;
     });
   }
   function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('is-on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('is-on'), 2200); }
