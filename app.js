@@ -219,6 +219,15 @@
     // «обновляется само» только если сборка свежая: с 16.12 автосборка на паузе, обещание было неправдой (17.12)
     const fresh = now - d < 3 * 3600000;
     $('updText').textContent = T(`Обновлено ${dayRu}в ${hh}:${mm} по Бали${fresh ? ' · обновляется само' : ''}`, `Updated ${dayEn}${hh}:${mm} Bali time${fresh ? ' · refreshes automatically' : ''}`);
+    // «попадает сам» и «автоматически» в рубрике мест и в финале тоже только при свежей сборке (22.12)
+    autoText('autoVenue', fresh, ['События места попадают в афишу и карусель', 'The venue\'s events land in the feed and carousel']);
+    autoText('autoFinal', fresh, ['Хотите в афишу, да ещё с постером? Пришлите анонс нам.', 'Want your event here, with a poster? Send it to us.']);
+  }
+  function autoText(id, fresh, plain) {
+    const el = $(id); if (!el) return;
+    if (!el.dataset.ruAuto) { el.dataset.ruAuto = el.dataset.ru; el.dataset.enAuto = el.dataset.en; }
+    el.dataset.ru = fresh ? el.dataset.ruAuto : plain[0]; el.dataset.en = fresh ? el.dataset.enAuto : plain[1];
+    el.textContent = T(el.dataset.ru, el.dataset.en);
   }
   function tagline() { const n = A.stats().today; $('tagline').innerHTML = T(`Куда пойти на Бали <em>сегодня</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>today</em> · ${A.nEvents(n)}`); }
   function render() { tagline(); chipsWhen(); chipsArea('areaRowTop', false); buildRing(); week(); free(); updText(); }
