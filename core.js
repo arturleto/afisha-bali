@@ -39,8 +39,22 @@
   // \b в JS не видит русские буквы (\bвт\b не находит «вт и чт»), поэтому границу слова пишем руками
   const wd = (long, short) => new RegExp(`${long}|(^|[^а-яё])${short}([^а-яё]|$)`, 'i');
   const WD_MATCH = [wd('воскрес', 'вс'), wd('понедел', 'пн'), wd('вторник', 'вт'), wd('сред', 'ср'), wd('четверг', 'чт'), wd('пятниц', 'пт'), wd('суббот', 'сб')];
+  // 23.12.2026: даты списком («каждый 17 и 24 декабря», «3 и 10 декабря») раньше не читались,
+  // сеанс 24.12 пропадал с сайта. Берём ближайшую из названных дат не раньше base, прошли все: null.
+  const MON_KEYS = ['январ', 'феврал', 'март', 'апрел', 'ма', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр'];
+  function listedDate(rec, base) {
+    const m = /((?:\d{1,2}\s*(?:,|и|&)\s*)+\d{1,2})\s+(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)/i.exec(rec);
+    if (!m || /кроме|except/i.test(rec)) return undefined;
+    const mi = MON_KEYS.findIndex((k) => m[2].toLowerCase().startsWith(k));
+    const list = m[1].split(/\s*(?:,|и|&)\s*/).map(Number).filter((n) => n >= 1 && n <= 31)
+      .map((n) => { let x = new Date(base.getFullYear(), mi, n); if (base - x > 180 * DAY) x = new Date(base.getFullYear() + 1, mi, n); return x; })
+      .filter((x) => x >= base).sort((a, b) => a - b);
+    return list.length ? list[0] : null;
+  }
   function nextRecurring(rec, from) {
     const base = from || today;
+    const ld = listedDate(rec, base);
+    if (ld !== undefined) return ld;
     if (/ежеднев|кажд[а-яё]*\s*день|каждодн|\bdaily\b/i.test(rec)) return base;
     let days = WD_MATCH.map((re, i) => (re.test(rec) ? i : -1)).filter((i) => i >= 0);
     if (!days.length && /выходн|\bweekend/i.test(rec)) days = [0, 6];
