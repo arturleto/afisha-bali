@@ -234,7 +234,11 @@
       if (en <= st) en = new Date(en.getTime() + DAY);
       when = [`DTSTART:${f(st)}`, `DTEND:${f(en)}`];
     } else {
-      when = [`DTSTART;VALUE=DATE:${fd(d)}`, `DTEND;VALUE=DATE:${fd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))}`];
+      // 24.12.2026: многодневное без времени (випассана 22-25.12) было одним днём. Теперь весь день до date_end включительно.
+      // Регулярные не трогаем: у них date_end это конец курса, а не одно событие.
+      const de = !e.recurring && e.date_end ? parse(e.date_end) : null;
+      const last = de && de > d ? de : d;
+      when = [`DTSTART;VALUE=DATE:${fd(d)}`, `DTEND;VALUE=DATE:${fd(new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1))}`];
     }
     const txt = (s) => String(s || '').replace(/[,;\\]/g, (c) => '\\' + c).replace(/\n/g, ' ');
     const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//afisha-bali//RU', 'BEGIN:VEVENT', `UID:${hash(e.source_tg_message_url + e.title_ru + (e.date || ''))}@afisha-bali`, `DTSTAMP:${f(new Date())}`, ...when, `SUMMARY:${txt(cap1(e.title_ru))}`, `LOCATION:${txt(placeText(e))}`, `DESCRIPTION:${txt([cap1(e.summary_ru), e.source_tg_message_url].filter(Boolean).join(' '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
