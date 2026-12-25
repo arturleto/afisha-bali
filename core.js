@@ -233,6 +233,10 @@
       let en = t1 ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), t1[0] - 8, t1[1])) : new Date(st.getTime() + 2 * 3600000);
       if (en <= st) en = new Date(en.getTime() + DAY);
       when = [`DTSTART:${f(st)}`, `DTEND:${f(en)}`];
+      // 25.12.2026: многодневное с временем начала и конца (лагерь 21-31.12 с 10 до 16) ложилось одним первым днём.
+      // Теперь повтор каждый день до date_end включительно. Без времени конца и регулярные не трогаем.
+      const de = !e.recurring && t1 && e.date_end ? parse(e.date_end) : null;
+      if (de && de > d) when.push(`RRULE:FREQ=DAILY;UNTIL=${f(new Date(Date.UTC(de.getFullYear(), de.getMonth(), de.getDate(), t0[0] - 8, t0[1])))}`);
     } else {
       // 24.12.2026: многодневное без времени (випассана 22-25.12) было одним днём. Теперь весь день до date_end включительно.
       // Регулярные не трогаем: у них date_end это конец курса, а не одно событие.
