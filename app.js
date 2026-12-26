@@ -229,7 +229,8 @@
     el.dataset.ru = fresh ? el.dataset.ruAuto : plain[0]; el.dataset.en = fresh ? el.dataset.enAuto : plain[1];
     el.textContent = T(el.dataset.ru, el.dataset.en);
   }
-  function tagline() { const n = A.stats().today; $('tagline').innerHTML = T(`Куда пойти на Бали <em>сегодня</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>today</em> · ${A.nEvents(n)}`); }
+  // 26.12.2026: в пустой день первый экран писал «сегодня · 0 событий». Сегодня пусто, а на неделе есть: зовём на неделю
+  function tagline() { const st = A.stats(); const wk = !st.today && st.week; const n = wk ? st.week : st.today; $('tagline').innerHTML = wk ? T(`Куда пойти на Бали <em>на этой неделе</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>this week</em> · ${A.nEvents(n)}`) : T(`Куда пойти на Бали <em>сегодня</em> · ${A.nEvents(n)}`, `Where to go in Bali <em>today</em> · ${A.nEvents(n)}`); }
   function render() { tagline(); chipsWhen(); chipsArea('areaRowTop', false); buildRing(); week(); free(); updText(); }
   // ссылка «Поделиться» ведёт на афишу, а не в чужой чат: метка события по посту и названию, не по номеру в списке (он меняется)
   // один пост может дать одно событие на несколько дат (01.12: 3 пары), поэтому в метке ещё и дата;
