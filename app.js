@@ -204,7 +204,8 @@
     gsap.utils.toArray(sel).forEach((el, i) => gsap.fromTo(el, { y: 30, opacity: 0.001 }, { y: 0, opacity: 1, duration: .7, ease: 'power3.out', delay: (i % 4) * .05, scrollTrigger: { trigger: el, start: 'top 95%', once: true } }));
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   }
-  if (window.gsap && window.Lenis && !reduce) {
+  // ScrollTrigger грузится отдельным файлом с CDN: без него registerPlugin падал раньше загрузки событий, и афиша была пустой (28.12)
+  if (window.gsap && window.Lenis && window.ScrollTrigger && !reduce) {
     gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     window.__lenis = lenis;
