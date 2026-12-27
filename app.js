@@ -150,7 +150,14 @@
       <p>${E(A.summary(e))}</p>
       <div class="actions">${A.buttons(e, { map: true })}</div>
       <div class="detail__more"><a class="btn-chat" href="${A.ics(e)}" download="afisha-bali.ics">${T('В календарь', 'Add to calendar')}</a><button class="btn-chat" data-share="${e._i}">${T('Поделиться', 'Share')}</button></div>
-      <p style="font-size:13px;color:var(--faint)">${T('Источник', 'Source')}: ${E(e.source_chat_title || e.source_tg_chat_url)}</p></div></div>`);
+      ${oldSched(e)}<p style="font-size:13px;color:var(--faint)">${T('Источник', 'Source')}: ${E(e.source_chat_title || e.source_tg_chat_url)}</p></div></div>`);
+  }
+  // 27.12.2026: сборка на паузе с 16.12, регулярное по анонсу двух-четырёх недель давности выглядело свежим. Честно говорим, откуда расписание
+  function oldSched(e) {
+    if (!e.recurring || !e.date) return '';
+    const d = A.parse(e.date); if (A.today - d < 7 * A.DAY) return '';
+    const ru = `${d.getDate()} ${A.MON_RU[d.getMonth()]}`, en = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return `<p style="font-size:13px;color:var(--faint)">${E(T(`Расписание из анонса на ${ru}. Перед поездкой уточните у организатора.`, `Schedule from the announcement for ${en}. Check with the host before you go.`))}</p>`;
   }
   // «анонс появится сам» только при свежей сборке: с 16.12 автосборка на паузе, обещание в форме было неправдой (20.12)
   const isFresh = () => !!builtAt && Date.now() - new Date(builtAt).getTime() < 3 * 3600000;
