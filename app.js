@@ -190,7 +190,7 @@
     const b = t.closest('[data-when],[data-area],[data-cat],[data-lang-btn]');
     if (!b) return;
     if (b.dataset.when) S.when = b.dataset.when;
-    if (b.dataset.area) S.area = b.dataset.area;
+    if (b.dataset.area) { S.area = b.dataset.area; try { localStorage.setItem('afisha-area', S.area); } catch (err) {} }
     if (b.dataset.cat) S.cat = b.dataset.cat;
     if (b.dataset.langBtn) A.setLang(b.dataset.langBtn);
     render();
@@ -255,6 +255,9 @@
       if (!first && j.meta && j.meta.updated === builtAt) { updText(); return; }
       builtAt = j.meta && j.meta.updated;
       A.load(j.events, j.meta);
+      // 29.12.2026: район помним между заходами (живёт в Чангу, каждый день жмёт «Чангу»). В районе пусто: весь остров
+      if (first) { try { const sa = localStorage.getItem('afisha-area'); if (sa) S.area = sa; } catch (err) {} }
+      if (S.area !== 'all' && !A.events.some((x) => x.area === S.area)) S.area = 'all';
       render();
       if (first) openFromHash();
     } catch (e) { if (first) $('infoTitle').textContent = T('Не удалось загрузить афишу. Обновите страницу.', 'Could not load events. Refresh the page.'); }
