@@ -246,7 +246,9 @@
   function eid(e, noDate) { let h = 7; for (const c of String(e.source_tg_message_url) + '|' + String(e.title_ru) + (noDate || !e.date ? '' : '|' + e.date)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); }
   function openFromHash() {
     const m = /^#e=([a-z0-9]+)$/.exec(location.hash || ''); if (!m) return;
-    const e = A.events.find((x) => eid(x) === m[1]) || A.events.find((x) => eid(x, true) === m[1]); if (e) openDetail(e._i);
+    const e = A.events.find((x) => eid(x) === m[1]) || A.events.find((x) => eid(x, true) === m[1]); if (e) { openDetail(e._i); return; }
+    // 30.12.2026: прошедшее событие в афишу не попадает, и чужая ссылка открывала сайт молча. Говорим честно
+    toast(T('Это событие уже прошло. Вот что есть впереди', 'This event is over. Here is what is coming up'));
   }
   async function fetchData(first) {
     try {
