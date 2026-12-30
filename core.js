@@ -30,7 +30,7 @@
   };
 
   const state = { when: 'week', area: 'all', cat: 'all', free: false, lang: 'ru' };
-  try { const s = JSON.parse(localStorage.getItem('afisha-state') || '{}'); if (s.lang) state.lang = s.lang; } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem('afisha-state') || '{}'); /* 31.12.2026 Артур: сайт только на русском */ } catch (e) {}
   const T = (ru, en) => (state.lang === 'en' ? en : ru);
 
   let today = parse(ymd(baliNow()));
