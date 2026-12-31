@@ -201,8 +201,10 @@
     return '';
   }
   function buttons(e, opts = {}) {
-    let h = `<a class="btn-src" href="${esc(e.source_tg_message_url)}" target="_blank" rel="noopener">${ICON_TG}<span>${T('Открыть источник', 'Open source')}</span></a>`;
-    if (!opts.compact) h += `<a class="btn-chat" href="${esc(e.source_tg_chat_url)}" target="_blank" rel="noopener">${T('Чат целиком', 'Whole chat')}</a>`;
+    // 31.12.2026: автор удалил сообщение, ссылка открывала «сообщение не найдено». Флаг ставит check_links.py
+    const hasChat = /^https?:/.test(e.source_tg_chat_url || '');
+    let h = e.source_gone || !/^https?:/.test(e.source_tg_message_url || '') ? '' : `<a class="btn-src" href="${esc(e.source_tg_message_url)}" target="_blank" rel="noopener">${ICON_TG}<span>${T('Открыть источник', 'Open source')}</span></a>`;
+    if (hasChat && (!opts.compact || !h)) h += `<a class="${h ? 'btn-chat' : 'btn-src'}" href="${esc(e.source_tg_chat_url)}" target="_blank" rel="noopener">${h ? T('Чат целиком', 'Whole chat') : ICON_TG + '<span>' + T('Чат в Telegram', 'Telegram chat') + '</span>'}</a>`;
     const tk = ticketLink(e.ticket_url);
     if (tk) h += `<a class="btn-ticket" href="${esc(tk)}" target="_blank" rel="noopener">${T('Купить билет', 'Tickets')}</a>`;
     else if (e.contact && !opts.compact) { const c = hostLink(e.contact); if (c) h += `<a class="btn-chat" href="${esc(c.href)}" target="_blank" rel="noopener">${c.wa ? T('Написать в WhatsApp', 'WhatsApp host') : T('Написать организатору', 'Message host')}</a>`; }

@@ -140,6 +140,8 @@
   function hideSheet() { $('sheet').classList.remove('is-open'); document.body.style.overflow = ''; if (window.__lenis) window.__lenis.start(); const b = sheetBack; sheetBack = null; if (b && b.isConnected && b.focus) { try { b.focus({ preventScroll: true }); } catch (err) {} } }
   function closeSheet() { if (history.state && history.state.sheet) history.back(); else hideSheet(); }
   addEventListener('popstate', () => { if ($('sheet').classList.contains('is-open')) hideSheet(); });
+  // 31.12.2026: с download айфон спрашивал «загрузить файл?». Без него Safari сам открывает карточку «Добавить в календарь»
+  const IOS_SAFARI = /iP(hone|ad|od)/.test(navigator.userAgent) && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|YaBrowser|EdgiOS|Instagram|Telegram/.test(navigator.userAgent);
   function openDetail(i) {
     const e = A.events.find((x) => x._i === +i); if (!e) return;
     const p = A.price(e);
@@ -149,7 +151,7 @@
       <dl class="table"><div><dt>${T('Когда', 'When')}</dt><dd>${E(A.dayLabel(e._d))}${A.timeText(e) ? ' · ' + E(A.timeText(e)) : ''}</dd></div><div><dt>${T('Где', 'Where')}</dt><dd>${E(A.placeText(e) || T('у организатора', 'ask the host'))}</dd></div><div><dt>${T('Вход', 'Entry')}</dt><dd><span class="price ${p.cls}">${E(p.text)}</span></dd></div></dl>
       <p>${E(A.summary(e))}</p>
       <div class="actions">${A.buttons(e, { map: true })}</div>
-      <div class="detail__more"><a class="btn-chat" href="${A.ics(e)}" download="afisha-bali.ics">${T('В календарь', 'Add to calendar')}</a><button class="btn-chat" data-share="${e._i}">${T('Поделиться', 'Share')}</button></div>
+      <div class="detail__more"><a class="btn-chat" href="${A.ics(e)}"${IOS_SAFARI ? '' : ' download="afisha-bali.ics"'}>${T('В календарь', 'Add to calendar')}</a><button class="btn-chat" data-share="${e._i}">${T('Поделиться', 'Share')}</button></div>
       ${oldSched(e)}<p style="font-size:13px;color:var(--faint)">${T('Источник', 'Source')}: ${E(e.source_chat_title || e.source_tg_chat_url)}</p></div></div>`);
   }
   // 27.12.2026: сборка на паузе с 16.12, регулярное по анонсу двух-четырёх недель давности выглядело свежим. Честно говорим, откуда расписание

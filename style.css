@@ -102,7 +102,8 @@ h1, h2, h3 { text-wrap: balance; }
 .bgs img.is-on { opacity: .55; }
 :root[data-theme="light"] .bgs img.is-on { opacity: .32; }
 .stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 70% at 70% 50%, transparent, var(--bg) 85%), linear-gradient(180deg, transparent 60%, var(--bg)); }
-.stage__filters { display: grid; gap: 10px; margin-top: 12px; }
+/* 31.12.2026: без minmax(0) ряд «Сегодня, Завтра, Выходные» распирал экран телефона и не листался */
+.stage__filters { grid-template-columns: minmax(0, 1fr); display: grid; gap: 10px; margin-top: 12px; }
 .tagline { font-family: var(--serif); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; margin: 22px 0 0; }
 .tagline em { font-style: normal; color: var(--accent); }
 .stage__row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -256,6 +257,10 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .date__n { font-size: 104px; }
+  .stage__row > * { max-width: 100%; }
+  .stage__row #whenRow { flex: 1 1 100%; min-width: 0; max-width: none; }
+  .chips { -webkit-overflow-scrolling: touch; }
+  .chips .chip { flex: none; }
   #whenRow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
   #whenRow::-webkit-scrollbar { display: none; }
   .stage__row { gap: 10px; }
