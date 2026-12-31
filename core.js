@@ -91,7 +91,11 @@
       if (d < today) return;
       e._i = i; e._d = d; e._key = ymd(d);
       const st = startMs(e);
-      if (e._key === ymd(today) && st && (!e.date_end || e.recurring) && Date.now() - st > 3 * 3600000) {
+      // 31.12.2026: с временем конца прячем после конца, а не через 3 часа после начала (NAYA 16:00-02:00 пропадала в 19:00)
+      const t1 = /^(\d{1,2}):(\d{2})$/.exec(String(e.time_end || '').trim());
+      let fin = st && t1 && +t1[1] < 24 ? Date.UTC(e._d.getFullYear(), e._d.getMonth(), e._d.getDate(), +t1[1] - 8, +t1[2]) : null;
+      if (fin && fin <= st) fin += DAY;
+      if (e._key === ymd(today) && st && (!e.date_end || e.recurring) && Date.now() > (fin || st + 3 * 3600000)) {
         // регулярное сегодня уже прошло: показываем следующий раз, а не прячем совсем
         const nx = e.recurring ? nextRecurring(e.recurring, new Date(today.getTime() + DAY)) : null;
         if (!nx || (until && nx > until)) return;
