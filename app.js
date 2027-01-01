@@ -6,6 +6,9 @@
   const $ = (id) => document.getElementById(id);
   const WHEN = [['today', 'Сегодня', 'Today'], ['tomorrow', 'Завтра', 'Tomorrow'], ['weekend', 'Выходные', 'Weekend'], ['week', 'Неделя', 'Week'], ['all', 'Всё впереди', 'All upcoming']];
   let builtAt = null;
+  // 01.01.2027: день по Бали, на который считали «сегодня». Данные с 16.12 не меняются, и открытая с вечера вкладка после полуночи показывала вчерашнее как сегодняшнее
+  const baliDay = () => new Date(Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000).toDateString();
+  let loadedDay = '';
 
   // ---------- фильтры ----------
   function chipsWhen() {
@@ -256,8 +259,8 @@
     try {
       const r = await fetch('events.json?t=' + Date.now(), { cache: 'no-store' });
       const j = await r.json();
-      if (!first && j.meta && j.meta.updated === builtAt) { updText(); return; }
-      builtAt = j.meta && j.meta.updated;
+      if (!first && j.meta && j.meta.updated === builtAt && loadedDay === baliDay()) { updText(); return; }
+      builtAt = j.meta && j.meta.updated; loadedDay = baliDay();
       A.load(j.events, j.meta);
       // 29.12.2026: район помним между заходами (живёт в Чангу, каждый день жмёт «Чангу»). В районе пусто: весь остров
       if (first) { try { const sa = localStorage.getItem('afisha-area'); if (sa) S.area = sa; } catch (err) {} }
