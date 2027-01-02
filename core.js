@@ -47,7 +47,8 @@
     if (!m || /кроме|except/i.test(rec)) return undefined;
     const mi = MON_KEYS.findIndex((k) => m[2].toLowerCase().startsWith(k));
     const list = m[1].split(/\s*(?:,|и|&)\s*/).map(Number).filter((n) => n >= 1 && n <= 31)
-      .map((n) => { let x = new Date(base.getFullYear(), mi, n); if (base - x > 180 * DAY) x = new Date(base.getFullYear() + 1, mi, n); return x; })
+      // 02.01.2027: после Нового года «17 и 24 декабря» читались как декабрь 2027 и висели в афише на год вперёд. Берём ближайший год
+      .map((n) => { let x = new Date(base.getFullYear(), mi, n); if (base - x > 180 * DAY) x = new Date(base.getFullYear() + 1, mi, n); else if (x - base > 180 * DAY) x = new Date(base.getFullYear() - 1, mi, n); return x; })
       .filter((x) => x >= base).sort((a, b) => a - b);
     return list.length ? list[0] : null;
   }
